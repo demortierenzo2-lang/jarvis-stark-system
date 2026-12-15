@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S. | Stark Industries</title>
+
+<style>
+:root {
+  --blue: #00cfff;
+  --dark: #020813;
+  --panel: rgba(3, 25, 48, .88);
+  --green: #00ffae;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--dark);
+  color: var(--blue);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* FOND */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at center, #062442 0%, #020813 65%);
+}
+
+/* ÉCRAN D'ACCUEIL */
+
+#welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, #062747, #020813 70%);
+  transition: opacity .9s, transform .9s;
+}
+
+#welcome.hide {
+  opacity: 0;
+  transform: scale(1.15);
+  pointer-events: none;
+}
+
+.brand {
+  text-align: center;
+  letter-spacing: 8px;
+  font-size: clamp(24px, 5vw, 42px);
+  text-shadow: 0 0 20px var(--blue);
+}
+
+.subtitle {
+  margin-top: 15px;
+  letter-spacing: 5px;
+  font-size: 13px;
+  color: #008cff;
+}
+
+#start {
+  width: 230px;
+  height: 230px;
+  max-width: 65vw;
+  max-height: 65vw;
+  margin-top: 55px;
+  border: 4px solid var(--blue);
+  border-radius: 50%;
+  color: var(--blue);
+  background: transparent;
+  font-size: 90px;
+  font-weight: bold;
+  position: relative;
+  box-shadow: 0 0 25px #008cff,
+              inset 0 0 30px #0066ff;
+  text-shadow: 0 0 25px var(--blue);
+  animation: pulse 3s infinite;
+}
+
+#start::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 3px dashed var(--blue);
+  border-radius: 50%;
+  animation: rotate 12s linear infinite;
+}
+
+#start::after {
+  content: "";
+  position: absolute;
+  inset: 35px;
+  border: 3px solid #008cff;
+  border-radius: 50%;
+  animation: rotate 8s linear infinite reverse;
+}
+
+#start span {
+  position: relative;
+  z-index: 2;
+}
+
+.instruction {
+  margin-top: 45px;
+  letter-spacing: 3px;
+  font-size: 12px;
+  animation: blink 2s infinite;
+}
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  50% { filter: brightness(1.7); }
+}
+
+@keyframes blink {
+  50% { opacity: .3; }
+}
+
+/* INTERFACE */
+
+#app {
+  display: none;
+  min-height: 100vh;
+}
+
+header {
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 15px 25px;
+  background: #041326;
+  border-bottom: 1px solid #007bff;
+  box-shadow: 0 0 20px #004c88;
+}
+
+header h1 {
+  margin: 0;
+  letter-spacing: 5px;
+  font-size: 23px;
+  text-shadow: 0 0 15px var(--blue);
+}
+
+.header-info {
+  font-size: 12px;
+  color: var(--green);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.ui-button {
+  padding: 12px 15px;
+  color: var(--blue);
+  background: #052544;
+  border: 1px solid #008cff;
+  border-radius: 7px;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  gap: 15px;
+  padding: 15px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid #007bff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 0 15px #003d80;
+  min-width: 0;
+}
+
+h2 {
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 3px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #007bff;
+}
+
+.menu-button {
+  display: block;
+  width: 100%;
+  margin: 9px 0;
+  padding: 16px 10px;
+  background: #041a32;
+  color: var(--blue);
+  border: 1px solid #008cff;
+  border-radius: 7px;
+  text-align: left;
+}
+
+.menu-button:hover,
+.ui-button:hover {
+  background: #06416c;
+  box-shadow: 0 0 15px #008cff;
+}
+
+.menu-button.active {
+  background: #075080;
+}
+
+.info-box {
+  border: 1px solid #0066aa;
+  border-radius: 8px;
+  padding: 13px;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.info-box strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--green);
+}
+
+/* RÉACTEUR */
+
+.reactor-area {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.reactor {
+  width: 220px;
+  height: 220px;
+  max-width: 65vw;
+  max-height: 65vw;
+  margin: 25px auto;
+  border: 5px solid var(--blue);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 0 25px #00aaff,
+              0 0 60px #0066ff,
+              inset 0 0 30px #007bff;
+  animation: pulse 3s infinite;
+}
+
+.reactor::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 3px dashed var(--blue);
+  border-radius: 50%;
+  animation: rotate 10s linear infinite;
+}
+
+.reactor::after {
+  content: "";
+  position: absolute;
+  inset: 42px;
+  border: 3px solid #008cff;
+  border-radius: 50%;
+  animation: rotate 7s linear infinite reverse;
+}
+
+.reactor span {
+  font-size: 85px;
+  font-weight: bold;
+  text-shadow: 0 0 25px var(--blue);
+  z-index: 2;
+}
+
+.green {
+  color: var(--green);
+  text-shadow: 0 0 10px var(--green);
+}
+
+/* DISCUSSION */
+
+.chat {
+  height: 300px;
+  overflow-y: auto;
+  background: #010b18;
+  border: 1px solid #005b99;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.message {
+  margin: 12px 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  color: white;
+}
+
+.jarvis {
+  color: var(--blue);
+}
+
+#messageInput {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  background: #010b18;
+  color: white;
+  border: 1px solid #008cff;
+  border-radius: 7px;
+}
+
+.send-row {
+  display: flex;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.send-row button {
+  flex: 1;
+  padding: 13px 5px;
+  background: #052544;
+  border: 1px solid #008cff;
+  color: var(--blue);
+  border-radius: 7px;
+}
+
+/* AUTRES PAGES */
+
+.page {
+  display: none;
+  padding: 20px;
+}
+
+.page.active {
+  display: block;
+}
+
+.page-card {
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 22px;
+  border: 1px solid #008cff;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 0 20px #003d80;
+}
+
+.page-card p {
+  line-height: 1.7;
+}
+
+.back-button {
+  margin: 10px 0;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid #075080;
+}
+
+@media(max-width: 850px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  header h1 {
+    font-size: 18px;
+  }
+
+  .chat {
+    height: 280px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ACCUEIL -->
+
+<section id="welcome">
+
+  <div class="brand">J.A.R.V.I.S.</div>
+
+  <div class="subtitle">STARK INDUSTRIES</div>
+
+  <button id="start" onclick="startJarvis()">
+    <span>J</span>
+  </button>
+
+  <div class="instruction">
+    APPUYEZ SUR LE RÉACTEUR POUR DÉMARRER
+  </div>
+
+</section>
+
+
+<!-- APPLICATION -->
+
+<div id="app">
+
+<header>
+
+  <h1>J.A.R.V.I.S.</h1>
+
+  <div class="header-info">
+    ● SYSTÈME OPÉRATIONNEL
+  </div>
+
+  <div class="header-actions">
+
+    <button class="ui-button" onclick="showPage('home')">
+      ACCUEIL
+    </button>
+
+    <button class="ui-button" onclick="toggleFullscreen()">
+      ⛶
+    </button>
+
+  </div>
+
+</header>
+
+
+<!-- TABLEAU DE BORD -->
+
+<section id="home" class="page active">
+
+<main class="dashboard">
+
+  <!-- COMMANDES -->
+
+  <section class="panel">
+
+    <h2>MENU PRINCIPAL</h2>
+
+    <button class="menu-button" onclick="showPage('ai')">
+      🧠 INTELLIGENCE ARTIFICIELLE
+    </button>
+
+    <button class="menu-button" onclick="showPage('voice')">
+      🎙️ COMMANDES VOCALES
+    </button>
+
+    <button class="menu-button" onclick="showPage('files')">
+      📁 FICHIERS
+    </button>
+
+    <button class="menu-button" onclick="showPage('system')">
+      🔬 DIAGNOSTIC SYSTÈME
+    </button>
+
+    <button class="menu-button" onclick="showPage('settings')">
+      ⚙️ PARAMÈTRES
+    </button>
+
+    <button class="menu-button" onclick="showPage('chatPage')">
+      💬 DISCUSSION
+    </button>
+
+    <div class="info-box">
+      ÉTAT DU SYSTÈME
+      <strong>OPÉRATIONNEL</strong>
+    </div>
+
+  </section>
+
+
+  <!-- RÉACTEUR CENTRAL -->
+
+  <section class="panel reactor-area">
+
+    <h2>RÉACTEUR ARC CENTRAL</h2>
+
+    <div class="reactor">
+      <span>J</span>
+    </div>
+
+    <div class="green">
+      ● RÉACTEUR OPÉRATIONNEL
+    </div>
+
+    <p>PUISSANCE SIMULÉE : 100 %</p>
+
+    <p>STARK INDUSTRIES</p>
+
+    <div class="info-box">
+      HEURE LOCALE
+      <strong id="clock">--:--:--</strong>
+    </div>
+
+  </section>
+
+
+  <!-- CHAT -->
+
+  <section class="panel">
+
+    <h2>COMMUNICATION J.A.R.V.I.S.</h2>
+
+    <div class="chat" id="chat">
+
+      <div class="message jarvis">
+        J.A.R.V.I.S. : Bonjour. Tous les systèmes de simulation sont opérationnels. Comment puis-je vous aider ?
+      </div>
+
+    </div>
+
+    <input
+      id="messageInput"
+      placeholder="Écrivez votre commande..."
+      onkeydown="if(event.key==='Enter')sendMessage()"
+    >
+
+    <div class="send-row">
+
+      <button onclick="sendMessage()">ENVOYER</button>
+
+      <button onclick="startVoice()">🎙️ PARLER</button>
+
+    </div>
+
+    <div class="info-box">
+      MODE ACTUEL
+      <strong>ASSISTANT DE DÉMONSTRATION</strong>
+    </div>
+
+  </section>
+
+</main>
+
+</section>
+
+
+<!-- INTELLIGENCE ARTIFICIELLE -->
+
+<section id="ai" class="page">
+
+  <div class="page-card">
+
+    <button class="ui-button back-button" onclick="showPage('home')">
+      ← RETOUR
+    </button>
+
+    <h2>INTELLIGENCE ARTIFICIELLE</h2>
+
+    <p>
+      Module de communication J.A.R.V.I.S.
+    </p>
+
+    <p>
+      Le module de discussion est actuellement en mode démonstration.
+      Une connexion à une véritable intelligence artificielle pourra
+      être ajoutée ultérieurement.
+    </p>
+
+    <button class="ui-button" onclick="showPage('chatPage')">
+      OUVRIR LA DISCUSSION
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- COMMANDES VOCALES -->
+
+<section id="voice" class="page">
+
+  <div class="page-card">
+
+    <button class="ui-button back-button" onclick="showPage('home')">
+      ← RETOUR
+    </button>
+
+    <h2>COMMANDES VOCALES</h2>
+
+    <p id="voiceStatus">Système vocal en attente.</p>
+
+    <button class="ui-button" onclick="startVoice()">
+      🎙️ ACTIVER LE MICROPHONE
+    </button>
+
+    <p>
+      Essaie de dire : « Bonjour », « Diagnostic »,
+      « Ouvre les paramètres » ou « Retour accueil ».
+    </p>
+
+  </div>
+
+</section>
+
+
+<!-- FICHIERS -->
+
+<section id="files" class="page">
+
+  <div class="page-card">
+
+    <button class="ui-button back-button" onclick="showPage('home')">
+      ← RETOUR
+    </button>
+
+    <h2>GESTION DES FICHIERS</h2>
+
+    <p>
+      Bienvenue dans le module de gestion des fichiers.
+    </p>
+
+    <p>
+      Ce module est actuellement une démonstration.
+      Il ne lit ni ne modifie les fichiers de ton appareil.
+    </p>
+
+    <div class="info-box">
+      MODULE
+      <strong>EN ATTENTE DE CONNEXION</strong>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- DIAGNOSTIC -->
+
+<section id="system" class="page">
+
+  <div class="page-card">
+
+    <button class="ui-button back-button" onclick="showPage('home')">
+      ← RETOUR
+    </button>
+
+    <h2>DIAGNOSTIC SYSTÈME</h2>
+
+    <div class="info-box">
+      INTERFACE
+      <strong>OPÉRATIONNELLE</strong>
+    </div>
+
+    <div class="info-box">
+      RÉACTEUR GRAPHIQUE
+      <strong>OPÉRATIONNEL</strong>
+    </div>
+
+    <div class="info-box">
+      MODULE VOCAL
+      <strong id="voiceDiagnostic">À VÉRIFIER</strong>
+    </div>
+
+    <div class="info-box">
+      INTELLIGENCE ARTIFICIELLE
+      <strong>NON CONNECTÉE</strong>
+    </div>
+
+    <button class="ui-button" onclick="runDiagnostic()">
+      LANCER UN DIAGNOSTIC
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- PARAMÈTRES -->
+
+<section id="settings" class="page">
+
+  <div class="page-card">
+
+    <button class="ui-button back-button" onclick="showPage('home')">
+      ← RETOUR
+    </button>
+
+    <h2>PARAMÈTRES</h2>
+
+    <div class="setting-row">
+      <span>Effets sonores de la voix</span>
+      <button class="ui-button" onclick="toggleSpeech()">
+        <span id="speechSetting">ACTIVÉS</span>
+      </button>
+    </div>
+
+    <div class="setting-row">
+      <span>Thème bleu électrique</span>
+      <strong class="green">ACTIVÉ</strong>
+    </div>
+
+    <div class="setting-row">
+      <span>Mode plein écran</span>
+      <button class="ui-button" onclick="toggleFullscreen()">
+        ACTIVER
+      </button>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- DISCUSSION -->
+
+<section id="chatPage" class="page">
+
+  <div class="page-card">
+
+    <button class="ui-button back-button" onclick="showPage('home')">
+      ← RETOUR
+    </button>
+
+    <h2>COMMUNICATION J.A.R.V.I.S.</h2>
+
+    <div class="chat" id="chatFull">
+
+      <div class="message jarvis">
+        J.A.R.V.I.S. : Canal de communication ouvert.
+      </div>
+
+    </div>
+
+    <input
+      id="fullInput"
+      placeholder="Écrivez votre message..."
+      onkeydown="if(event.key==='Enter')sendFullMessage()"
+    >
+
+    <div class="send-row">
+
+      <button onclick="sendFullMessage()">ENVOYER</button>
+
+      <button onclick="startVoice()">🎙️ PARLER</button>
+
+    </div>
+
+  </div>
+
+</section>
+
+</div>
+
+
+<script>
+
+/* DÉMARRAGE */
+
+function startJarvis() {
+
+  const welcome = document.getElementById("welcome");
+
+  welcome.classList.add("hide");
+
+  setTimeout(() => {
+
+    welcome.style.display = "none";
+
+    document.getElementById("app").style.display = "block";
+
+  }, 900);
+
+}
+
+
+/* NAVIGATION */
+
+function showPage(id) {
+
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  document.getElementById(id).classList.add("active");
+
+}
+
+
+/* HORLOGE */
+
+function updateClock() {
+
+  const now = new Date();
+
+  document.getElementById("clock").textContent =
+    now.toLocaleTimeString("fr-FR");
+
+}
+
+setInterval(updateClock, 1000);
+
+updateClock();
+
+
+/* RÉPONSES DE DÉMONSTRATION */
+
+function getResponse(text) {
+
+  const t = text.toLowerCase();
+
+  if (t.includes("bonjour") || t.includes("salut")) {
+    return "Bonjour. Tous les systèmes sont opérationnels. Que puis-je faire pour vous ?";
+  }
+
+  if (t.includes("qui es-tu") || t.includes("ton nom")) {
+    return "Je suis J.A.R.V.I.S., votre assistant de démonstration Stark Industries.";
+  }
+
+  if (t.includes("heure")) {
+    return "Il est actuellement " + new Date().toLocaleTimeString("fr-FR") + ".";
+  }
+
+  if (t.includes("date")) {
+    return "Nous sommes le " + new Date().toLocaleDateString("fr-FR") + ".";
+  }
+
+  if (t.includes("diagnostic") || t.includes("analyse")) {
+    return "Diagnostic terminé. L'interface fonctionne normalement. Les modules IA et fichiers ne sont pas encore connectés.";
+  }
+
+  if (t.includes("réacteur")) {
+    return "Réacteur ARC graphique opérationnel. Puissance simulée : 100 pour cent.";
+  }
+
+  if (t.includes("merci")) {
+    return "Je vous en prie. Je reste à votre disposition.";
+  }
+
+  if (t.includes("paramètres")) {
+    showPage("settings");
+    return "Ouverture des paramètres.";
+  }
+
+  if (t.includes("fichier")) {
+    showPage("files");
+    return "Ouverture du module fichiers.";
+  }
+
+  if (t.includes("accueil") || t.includes("menu principal")) {
+    showPage("home");
+    return "Retour au tableau de bord.";
+  }
+
+  return "Commande reçue. Je suis encore en mode démonstration. Ma véritable intelligence artificielle sera connectée dans une prochaine version.";
+}
+
+
+/* AJOUT D'UN MESSAGE */
+
+function addChatMessage(text, type, target) {
+
+  const box = document.getElementById(target);
+
+  const msg = document.createElement("div");
+
+  msg.className = "message " + type;
+
+  msg.textContent = text;
+
+  box.appendChild(msg);
+
+  box.scrollTop = box.scrollHeight;
+
+}
+
+
+/* VOIX */
+
+let speechEnabled = true;
+
+function speak(text) {
+
+  if (!speechEnabled || !("speechSynthesis" in window)) {
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  utterance.lang = "fr-FR";
+
+  utterance.rate = 1;
+
+  window.speechSynthesis.speak(utterance);
+
+}
+
+
+/* DISCUSSION PRINCIPALE */
+
+function sendMessage() {
+
+  const input = document.getElementById("messageInput");
+
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addChatMessage("VOUS : " + text, "user", "chat");
+
+  const response = getResponse(text);
+
+  setTimeout(() => {
+
+    addChatMessage("J.A.R.V.I.S. : " + response, "jarvis", "chat");
+
+    speak(response);
+
+  }, 400);
+
+  input.value = "";
+
+}
+
+
+/* DISCUSSION COMPLÈTE */
+
+function sendFullMessage() {
+
+  const input = document.getElementById("fullInput");
+
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addChatMessage("VOUS : " + text, "user", "chatFull");
+
+  const response = getResponse(text);
+
+  setTimeout(() => {
+
+    addChatMessage("J.A.R.V.I.S. : " + response, "jarvis", "chatFull");
+
+    speak(response);
+
+  }, 400);
+
+  input.value = "";
+
+}
+
+
+/* RECONNAISSANCE VOCALE */
+
+function startVoice() {
+
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+
+    alert("La reconnaissance vocale n'est pas disponible dans ce navigateur. Essaie le navigateur d'un autre appareil.");
+
+    return;
+
+  }
+
+  const recognition = new Recognition();
+
+  recognition.lang = "fr-FR";
+
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+
+    document.getElementById("voiceStatus").textContent =
+      "Microphone actif. Je vous écoute...";
+
+  };
+
+  recognition.onresult = (event) => {
+
+    const text = event.results[0][0].transcript;
+
+    document.getElementById("messageInput").value = text;
+
+    sendMessage();
+
+  };
+
+  recognition.onerror = () => {
+
+    document.getElementById("voiceStatus").textContent =
+      "Impossible d'utiliser le microphone.";
+
+  };
+
+  recognition.onend = () => {
+
+    document.getElementById("voiceStatus").textContent =
+      "Système vocal en attente.";
+
+  };
+
+  recognition.start();
+
+}
+
+
+/* PARAMÈTRES VOCAUX */
+
+function toggleSpeech() {
+
+  speechEnabled = !speechEnabled;
+
+  document.getElementById("speechSetting").textContent =
+    speechEnabled ? "ACTIVÉS" : "DÉSACTIVÉS";
+
+}
+
+
+/* DIAGNOSTIC */
+
+function runDiagnostic() {
+
+  const supported =
+    !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+
+  document.getElementById("voiceDiagnostic").textContent =
+    supported ? "DISPONIBLE" : "NON DISPONIBLE";
+
+  alert(
+    "DIAGNOSTIC TERMINÉ\n\n" +
+    "Interface : opérationnelle\n" +
+    "Réacteur graphique : opérationnel\n" +
+    "Reconnaissance vocale : " +
+    (supported ? "disponible" : "non détectée") +
+    "\nIntelligence artificielle : non connectée"
+  );
+
+}
+
+
+/* PLEIN ÉCRAN */
+
+function toggleFullscreen() {
+
+  if (!document.fullscreenElement) {
+
+    document.documentElement.requestFullscreen?.();
+
+  } else {
+
+    document.exitFullscreen?.();
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
