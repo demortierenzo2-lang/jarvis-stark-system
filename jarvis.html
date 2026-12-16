@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS - Stark Industries</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #030914;
+  color: #d9f4ff;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+header {
+  height: 65px;
+  padding: 15px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #087da8;
+  background: #061525;
+  box-shadow: 0 0 20px #006b9c55;
+}
+
+.logo {
+  color: #35caff;
+  font-size: 23px;
+  font-weight: bold;
+  letter-spacing: 4px;
+}
+
+#clock {
+  color: #9bdfff;
+  font-size: 14px;
+  text-align: right;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 190px 1fr 320px;
+  gap: 15px;
+  padding: 15px;
+  min-height: calc(100vh - 65px);
+}
+
+.panel {
+  background: #071727;
+  border: 1px solid #087da8;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 0 15px #007eb522;
+}
+
+h2 {
+  color: #37caff;
+  font-size: 14px;
+  letter-spacing: 2px;
+  border-bottom: 1px solid #14506b;
+  padding-bottom: 10px;
+}
+
+.menu-button {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid #12618a;
+  border-radius: 7px;
+  background: #09243a;
+  color: #bceeff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-button:hover {
+  background: #104263;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 500px;
+  overflow: hidden;
+}
+
+#reactor {
+  width: min(75vw, 430px);
+  height: min(75vw, 430px);
+  max-width: 430px;
+  max-height: 430px;
+  filter: drop-shadow(0 0 18px #00aaff);
+}
+
+.status {
+  margin-top: 15px;
+  color: #40d7ff;
+  letter-spacing: 3px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.chat-box {
+  height: 340px;
+  overflow-y: auto;
+  padding: 10px;
+  background: #020b14;
+  border: 1px solid #14506b;
+  border-radius: 8px;
+}
+
+.message {
+  margin: 9px 0;
+  padding: 10px;
+  border-radius: 8px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.user {
+  background: #103653;
+  color: #d8f4ff;
+}
+
+.jarvis {
+  background: #092b30;
+  color: #8df5e9;
+}
+
+.input-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+input {
+  min-width: 0;
+  flex: 1;
+  padding: 12px;
+  background: #020b14;
+  color: white;
+  border: 1px solid #1683ad;
+  border-radius: 7px;
+  outline: none;
+}
+
+button {
+  font-size: 13px;
+}
+
+.send, .voice {
+  padding: 10px;
+  background: #07547a;
+  color: white;
+  border: 1px solid #28bfff;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.send:hover, .voice:hover {
+  background: #087ba9;
+}
+
+.small-title {
+  color: #41cfff;
+  font-size: 12px;
+  margin-top: 20px;
+}
+
+.spotify-input {
+  width: 100%;
+  margin: 8px 0;
+}
+
+#spotifyFrame {
+  width: 100%;
+  height: 150px;
+  border: 0;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+
+.footer {
+  color: #477b94;
+  font-size: 11px;
+  text-align: center;
+  padding: 15px;
+}
+
+@media (max-width: 850px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .center {
+    min-height: 400px;
+  }
+
+  .chat-box {
+    height: 300px;
+  }
+
+  #reactor {
+    width: min(80vw, 350px);
+    height: min(80vw, 350px);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">STARK // J.A.R.V.I.S.</div>
+  <div id="clock">Initialisation...</div>
+</header>
+
+<main class="layout">
+
+  <aside class="panel">
+    <h2>MENU PRINCIPAL</h2>
+
+    <button class="menu-button" onclick="setStatus('SYSTÈME EN LIGNE')">
+      ◈ Tableau de bord
+    </button>
+
+    <button class="menu-button" onclick="setStatus('RÉACTEUR ACTIF')">
+      ◈ Réacteur central
+    </button>
+
+    <button class="menu-button" onclick="setStatus('COMMUNICATION ACTIVE')">
+      ◈ Communication
+    </button>
+
+    <button class="menu-button" onclick="setStatus('MODULE AUDIO')">
+      ◈ Module audio
+    </button>
+
+    <button class="menu-button" onclick="clearChat()">
+      ◈ Effacer la conversation
+    </button>
+
+    <h2 style="margin-top:25px">SYSTÈME</h2>
+    <p style="font-size:13px">IA : <span style="color:#39e5a5">CONNECTÉE</span></p>
+    <p style="font-size:13px">Interface : ACTIVE</p>
+    <p style="font-size:13px">Mode : STARK</p>
+  </aside>
+
+  <section class="panel center">
+    <h2>RÉACTEUR ARC CENTRAL</h2>
+
+    <canvas id="reactor" width="600" height="600"></canvas>
+
+    <div class="status" id="reactorStatus">
+      SYSTÈME EN ATTENTE
+    </div>
+
+    <p style="color:#568ba5;font-size:12px">
+      STARK INDUSTRIES // TECHNOLOGIE AVANCÉE
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>COMMUNICATION AVEC JARVIS</h2>
+
+    <div class="chat-box" id="chat">
+      <div class="message jarvis">
+        Bonjour. Je suis JARVIS, votre assistant intelligent.
+        Comment puis-je vous aider ?
+      </div>
+    </div>
+
+    <div class="input-row">
+      <input id="userInput" type="text"
+        placeholder="Écrivez votre message..."
+        autocomplete="off">
+      <button class="send" id="sendButton" onclick="sendMessage()">
+        ENVOYER
+      </button>
+    </div>
+
+    <div class="input-row">
+      <button class="voice" onclick="startVoice()">
+        🎤 PARLER
+      </button>
+      <button class="voice" onclick="toggleSpeech()">
+        🔊 VOIX ON/OFF
+      </button>
+    </div>
+
+    <p class="small-title">LECTEUR SPOTIFY</p>
+
+    <input class="spotify-input" id="spotifyUrl"
+      placeholder="Collez un lien Spotify ici">
+
+    <button class="send" style="width:100%"
+      onclick="loadSpotify()">
+      CHARGER SPOTIFY
+    </button>
+
+    <iframe id="spotifyFrame"
+      title="Lecteur Spotify"
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
+    </iframe>
+
+  </section>
+
+</main>
+
+<div class="footer">
+  J.A.R.V.I.S. // STARK INDUSTRIES // INTERFACE PERSONNELLE
+</div>
+
+<script>
+/* CONFIGURATION JARVIS */
+
+const API_URL = "https://jarvis-ai.demortierenzo2.workers.dev/chat";
+
+let conversation = [];
+let speechEnabled = true;
+let busy = false;
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("userInput");
+const sendButton = document.getElementById("sendButton");
+
+/* HORLOGE */
+
+function updateClock() {
+  const now = new Date();
+
+  const date = now.toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+
+  const time = now.toLocaleTimeString("fr-FR");
+
+  document.getElementById("clock").innerHTML =
+    date + "<br>" + time;
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+/* STATUT */
+
+function setStatus(text) {
+  document.getElementById("reactorStatus").textContent = text;
+}
+
+/* MESSAGES */
+
+function addMessage(text, type) {
+  const message = document.createElement("div");
+
+  message.className = "message " + type;
+  message.textContent = text;
+
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
+
+  return message;
+}
+
+function clearChat() {
+  conversation = [];
+  chat.innerHTML = "";
+
+  addMessage(
+    "Conversation réinitialisée. Je suis prêt.",
+    "jarvis"
+  );
+}
+
+function speak(text) {
+  if (!speechEnabled || !("speechSynthesis" in window)) {
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "fr-FR";
+  utterance.rate = 1;
+  utterance.pitch = 1;
+
+  utterance.onstart = function() {
+    setStatus("JARVIS PARLE");
+  };
+
+  utterance.onend = function() {
+    setStatus("SYSTÈME EN ATTENTE");
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function toggleSpeech() {
+  speechEnabled = !speechEnabled;
+
+  if (!speechEnabled && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  addMessage(
+    speechEnabled ? "Voix activée." : "Voix désactivée.",
+    "jarvis"
+  );
+}
+
+/* CONNEXION À L'IA */
+
+async function sendMessage() {
+  const text = input.value.trim();
+
+  if (!text || busy) {
+    return;
+  }
+
+  input.value = "";
+
+  addMessage(text, "user");
+
+  conversation.push({
+    role: "user",
+    content: text
+  });
+
+  busy = true;
+  sendButton.disabled = true;
+
+  setStatus("JARVIS RÉFLÉCHIT");
+
+  const waiting = addMessage(
+    "Analyse de votre demande en cours...",
+    "jarvis"
+  );
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messages: conversation.slice(-10)
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Erreur du serveur.");
+    }
+
+    if (!data.reply) {
+      throw new Error("JARVIS n'a pas renvoyé de réponse.");
+    }
+
+    waiting.remove();
+
+    const reply = data.reply;
+
+    addMessage(reply, "jarvis");
+
+    conversation.push({
+      role: "assistant",
+      content: reply
+    });
+
+    speak(reply);
+
+    if (!speechEnabled) {
+      setStatus("SYSTÈME EN ATTENTE");
+    }
+
+  } catch (error) {
+    waiting.textContent =
+      "Connexion impossible : " + error.message;
+
+    setStatus("ERREUR DE COMMUNICATION");
+
+  } finally {
+    busy = false;
+    sendButton.disabled = false;
+    input.focus();
+  }
+}
+
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    sendMessage();
+  }
+});
+
+/* RECONNAISSANCE VOCALE */
+
+function startVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    addMessage(
+      "La reconnaissance vocale n'est pas disponible dans ce navigateur.",
+      "jarvis"
+    );
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "fr-FR";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = function() {
+    setStatus("J'ÉCOUTE...");
+  };
+
+  recognition.onresult = function(event) {
+    const spokenText =
+      event.results[0][0].transcript;
+
+    input.value = spokenText;
+    sendMessage();
+  };
+
+  recognition.onerror = function() {
+    setStatus("ERREUR MICRO");
+    addMessage(
+      "Je n'ai pas pu accéder à la reconnaissance vocale.",
+      "jarvis"
+    );
+  };
+
+  recognition.onend = function() {
+    if (!busy) {
+      setStatus("SYSTÈME EN ATTENTE");
+    }
+  };
+
+  recognition.start();
+}
+
+/* SPOTIFY */
+
+function loadSpotify() {
+  const url = document.getElementById("spotifyUrl").value.trim();
+
+  if (!url) {
+    addMessage("Collez d'abord un lien Spotify.", "jarvis");
+    return;
+  }
+
+  try {
+    const parsed = new URL(url);
+
+    if (
+      parsed.hostname !== "open.spotify.com" &&
+      parsed.hostname !== "spotify.link"
+    ) {
+      throw new Error("Lien Spotify non reconnu.");
+    }
+
+    if (parsed.hostname === "spotify.link") {
+      addMessage(
+        "Utilisez un lien open.spotify.com pour charger le lecteur.",
+        "jarvis"
+      );
+      return;
+    }
+
+    const parts = parsed.pathname.split("/").filter(Boolean);
+
+    const allowed = [
+      "track",
+      "album",
+      "playlist",
+      "artist",
+      "show",
+      "episode"
+    ];
+
+    if (parts.length < 2 || !allowed.includes(parts[0])) {
+      throw new Error("Type de lien Spotify non reconnu.");
+    }
+
+    const type = parts[0];
+    const id = parts[1];
+
+    document.getElementById("spotifyFrame").src =
+      "https://open.spotify.com/embed/" +
+      type + "/" + encodeURIComponent(id);
+
+    addMessage("Lecteur Spotify chargé.", "jarvis");
+
+  } catch (error) {
+    addMessage(
+      "Lien incorrect. Vérifiez le lien Spotify.",
+      "jarvis"
+    );
+  }
+}
+
+/* RÉACTEUR ANIMÉ */
+
+const canvas = document.getElementById("reactor");
+const ctx = canvas.getContext("2d");
+
+const particles = [];
+
+for (let i = 0; i < 280; i++) {
+  particles.push({
+    angle: Math.random() * Math.PI * 2,
+    radius: 65 + Math.random() * 210,
+    speed: 0.002 + Math.random() * 0.009,
+    size: 1 + Math.random() * 3
+  });
+}
+
+let pulse = 0;
+
+function drawReactor() {
+  const w = canvas.width;
+  const h = canvas.height;
+  const cx = w / 2;
+  const cy = h / 2;
+
+  ctx.clearRect(0, 0, w, h);
+
+  pulse += 0.035;
+
+  const glow = 16 + Math.sin(pulse) * 7;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  for (let ring = 0; ring < 5; ring++) {
+    ctx.beginPath();
+
+    ctx.arc(
+      0,
+      0,
+      65 + ring * 35 + Math.sin(pulse + ring) * 3,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.strokeStyle =
+      "rgba(25,190,255," + (0.65 - ring * 0.09) + ")";
+
+    ctx.lineWidth = ring === 0 ? 4 : 2;
+    ctx.shadowBlur = glow;
+    ctx.shadowColor = "#00bfff";
+    ctx.stroke();
+  }
+
+  for (const p of particles) {
+    p.angle += p.speed;
+
+    const x = Math.cos(p.angle) * p.radius;
+    const y = Math.sin(p.angle) * p.radius;
+
+    ctx.beginPath();
+    ctx.arc(x, y, p.size, 0, Math.PI * 2);
+
+    ctx.fillStyle = "#59dcff";
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = "#00bfff";
+    ctx.fill();
+  }
+
+  const core = ctx.createRadialGradient(
+    0, 0, 5,
+    0, 0, 65
+  );
+
+  core.addColorStop(0, "#ffffff");
+  core.addColorStop(0.25, "#5eeaff");
+  core.addColorStop(0.65, "#0879c5");
+  core.addColorStop(1, "#03182d");
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 55 + Math.sin(pulse) * 4, 0, Math.PI * 2);
+  ctx.fillStyle = core;
+  ctx.shadowBlur = 35;
+  ctx.shadowColor = "#00cfff";
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 30px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("J", 0, 1);
+
+  ctx.restore();
+
+  requestAnimationFrame(drawReactor);
+}
+
+drawReactor();
+
+/* FIN INITIALISATION */
+
+setStatus("SYSTÈME EN LIGNE");
+
+</script>
+
+</body>
+</html>
